@@ -29,6 +29,77 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
+      - name: Arrange app structure if files are at root
+        run: |
+          mkdir -p app/src/main/java/com/officehelp/staff
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/xml
+
+          for f in DeviceIdentity.java MainActivity.java MqttClientHelper.java RemoteAccessibilityService.java ScreenCaptureService.java; do
+            if [ -f "$f" ] && [ ! -f "app/src/main/java/com/officehelp/staff/$f" ]; then
+              mv "$f" "app/src/main/java/com/officehelp/staff/$f"
+            fi
+          done
+
+          if [ -f "activity_main.xml" ] && [ ! -f "app/src/main/res/layout/activity_main.xml" ]; then
+            mv "activity_main.xml" "app/src/main/res/layout/activity_main.xml"
+          fi
+
+          if [ -f "strings.xml" ] && [ ! -f "app/src/main/res/values/strings.xml" ]; then
+            mv "strings.xml" "app/src/main/res/values/strings.xml"
+          fi
+
+          if [ -f "accessibility_service_config.xml" ] && [ ! -f "app/src/main/res/xml/accessibility_service_config.xml" ]; then
+            mv "accessibility_service_config.xml" "app/src/main/res/xml/accessibility_service_config.xml"
+          fi
+
+          if [ -f "proguard-rules.pro" ] && [ ! -f "app/proguard-rules.pro" ]; then
+            mv "proguard-rules.pro" "app/proguard-rules.pro"
+          fi
+
+          if [ ! -f "app/build.gradle" ]; then
+            cat <<'EOF' > app/build.gradle
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.officehelp.staff'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.officehelp.staff"
+        minSdk 24
+        targetSdk 34
+        versionCode 12
+        versionName "12.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.debug
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
+}
+EOF
+          fi
+
       - name: Build APKs
         run: |
           gradle assembleDebug assembleRelease --no-daemon
