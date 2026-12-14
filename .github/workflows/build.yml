@@ -2,7 +2,9 @@ name: Build Staff APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 jobs:
@@ -14,8 +16,8 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v6
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: "17"
 
       - name: Prepare Android SDK
         run: |
@@ -60,49 +62,48 @@ jobs:
 
           if [ ! -f "app/build.gradle" ]; then
             cat <<'EOF' > app/build.gradle
-plugins {
-    id 'com.android.application'
-}
+          plugins {
+              id 'com.android.application'
+          }
 
-android {
-    namespace 'com.officehelp.staff'
-    compileSdk 34
+          android {
+              namespace 'com.officehelp.staff'
+              compileSdk 34
 
-    defaultConfig {
-        applicationId "com.officehelp.staff"
-        minSdk 24
-        targetSdk 34
-        versionCode 12
-        versionName "12.0"
-    }
+              defaultConfig {
+                  applicationId "com.officehelp.staff"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 12
+                  versionName "12.0"
+              }
 
-    buildTypes {
-        release {
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
-        }
-        debug {
-            minifyEnabled false
-        }
-    }
+              buildTypes {
+                  release {
+                      minifyEnabled true
+                      shrinkResources true
+                      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+                      signingConfig signingConfigs.debug
+                  }
+                  debug {
+                      minifyEnabled false
+                  }
+              }
 
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-}
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_1_8
+                  targetCompatibility JavaVersion.VERSION_1_8
+              }
+          }
 
-dependencies {
-    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
-}
-EOF
+          dependencies {
+              implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
+          }
+          EOF
           fi
 
       - name: Build APKs
-        run: |
-          gradle assembleDebug assembleRelease --no-daemon
+        run: gradle assembleDebug assembleRelease --no-daemon
 
       - name: Upload APKs
         uses: actions/upload-artifact@v7
