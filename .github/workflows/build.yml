@@ -31,7 +31,7 @@ jobs:
 
       - name: Build APKs
         run: |
-          gradle --settings-file settings.gradle --build-file build.gradle assembleDebug assembleRelease --no-daemon
+          gradle assembleDebug assembleRelease --no-daemon
 
       - name: Upload APKs
         uses: actions/upload-artifact@v7
