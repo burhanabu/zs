@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Office Helper</string>
+    <string name="acc_service_desc">Office Helper user-enabled remote assistance service</string>
+</resources>

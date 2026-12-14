@@ -1,0 +1,4 @@
+-keep class org.eclipse.paho.** { *; }
+-dontwarn org.eclipse.paho.**
+-keep class * extends android.accessibilityservice.AccessibilityService
+-keep class * extends android.app.Service
